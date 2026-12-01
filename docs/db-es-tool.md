@@ -3187,7 +3187,7 @@ importBuilder.setSplitHandler(new SplitHandler() {
        importBuilder.addIgnoreFieldMapping("names");
 ```
 
-完善的作业实现，参考案例：
+完整的作业实现，参考案例：
 
 https://gitee.com/bboss/bboss-datatran-demo/blob/main/src/main/java/org/frameworkset/datatran/imp/file/FileInputWithSplitRecordMultiField.java
 

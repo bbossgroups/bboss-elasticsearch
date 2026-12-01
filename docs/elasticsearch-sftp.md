@@ -79,10 +79,11 @@ public class ES2FileFtpBatchSplitFileDemo {
       ImportBuilder importBuilder = new ImportBuilder();
       		importBuilder.setBatchSize(1000).setFetchSize(2000);
       		String ftpIp = CommonLauncher.getProperty("ftpIP","127.0.0.1");//同时指定了默认值
-      		FileOutputConfig FileOutputConfig = new FileOutputConfig();
+      		FileOutputConfig fileOutputConfig = new FileOutputConfig();
       		FtpOutConfig ftpOutConfig = new FtpOutConfig();
-      		FileOutputConfig.setFtpOutConfig(ftpOutConfig);
-      
+      		fileOutputConfig.setFtpOutConfig(ftpOutConfig);
+ 
+            fileOupputConfig.setFileEncoding("UTF-8");//设置文件字符集
       		ftpOutConfig.setFtpIP(ftpIp);
       
       		ftpOutConfig.setFtpPort(5322);
@@ -96,10 +97,10 @@ public class ES2FileFtpBatchSplitFileDemo {
       
       		ftpOutConfig.setSuccessFilesCleanInterval(5000);
       		ftpOutConfig.setFileLiveTime(86400);//设置上传成功文件备份保留时间，默认2天
-      		FileOutputConfig.setMaxFileRecordSize(100000);//每千条记录生成一个文件
-      		FileOutputConfig.setFileDir("D:\\workdir");
+      		fileOutputConfig.setMaxFileRecordSize(100000);//每千条记录生成一个文件
+      		fileOutputConfig.setFileDir("D:\\workdir");
       		//自定义文件名称
-      		FileOutputConfig.setFilenameGenerator(new FilenameGenerator() {
+      		fileOutputConfig.setFilenameGenerator(new FilenameGenerator() {
       			@Override
       			public String genName( TaskContext taskContext,int fileSeq) {
       				//fileSeq为切割文件时的文件递增序号
@@ -120,7 +121,7 @@ public class ES2FileFtpBatchSplitFileDemo {
       			}
       		});
       		//指定文件中每条记录格式，不指定默认为json格式输出
-      		FileOutputConfig.setRecordGenerator(new RecordGenerator() {
+      		fileOutputConfig.setRecordGenerator(new RecordGenerator() {
       			@Override
       			public void buildRecord(TaskContext taskContext, CommonRecord record, Writer builder) {
       				//直接将记录按照json格式输出到文本文件中
@@ -307,6 +308,17 @@ public class ES2FileFtpBatchSplitFileDemo {
    }
 }
 ```
+
+### 3.1.1 指定生成文件字符编码
+
+生成的文件默认使用UTF-8字符集，可通过以下方法指定字符集：
+
+```java
+
+            fileOupputConfig.setFileEncoding("GBK");//设置文件字符集
+```
+
+
 
 ## 3.2 作业配置-ImportBuilder 
 

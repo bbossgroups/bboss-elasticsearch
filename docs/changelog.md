@@ -69,7 +69,7 @@ implementation 'com.bbossgroups:bboss-ai-flow:6.5.5'
 
 https://esdoc.bbossgroups.com/#/bboss-build
 
-# [DataTran] v7.5.7 功能改进-20261103(待发布)
+# [DataTran] v7.5.7 功能改进-20261201(待发布)
 
 1. Elasticsearch客户端：新增spring boot4 starter
 
@@ -97,7 +97,10 @@ https://esdoc.bbossgroups.com/#/bboss-build
     api "com.bbossgroups.plugins:bboss-plugin-dubbo2:${bbossDubbo2Version}"
     ```
 
-# [Agent] V6.5.6 功能改进-20261103(待发布)
+12.  文件输出插件改进：可以指定生成文件的字符集，参考文档：[3.1.1 指定生成文件字符编码](https://esdoc.bbossgroups.com/#/elasticsearch-sftp?id=_311-指定生成文件字符编码)
+13. 插件扩展：增加自定义输入插件，支持[一次性批量自定义输入数据](https://esdoc.bbossgroups.com/#/datatran-plugins?id=_1181--%e4%b8%80%e6%ac%a1%e6%80%a7%e8%be%93%e5%85%a5%e8%87%aa%e5%ae%9a%e4%b9%89%e6%95%b0%e6%8d%ae%e9%85%8d%e7%bd%ae)，持续[异步批量输入数据](https://esdoc.bbossgroups.com/#/datatran-plugins?id=_1182--%e6%8c%81%e7%bb%ad%e8%be%93%e5%85%a5%e5%a4%96%e9%83%a8%e5%ae%9a%e4%b9%89%e6%95%b0%e6%8d%ae%e9%85%8d%e7%bd%ae)
+
+# [Agent] V6.5.6 功能改进-20261201(待发布)
 
 1. 智能体框架改进：Skill注册、加载和执行实现，使用样例：[代码评审](https://gitee.com/bboss/bboss-ai/blob/main/bboss-ai/src/test/java/org/frameworkset/spi/ai/skills/ChecklistCodeViewAgentTest.java) [掷骰子](https://gitee.com/bboss/bboss-ai/blob/main/bboss-ai/src/test/java/org/frameworkset/spi/ai/skills/SkillAgentTest.java)
 2. 智能体框架改进：内置文件工具支持[设定多个限定目录](https://esdoc.bbossgroups.com/#/bboss-ai-innertools?id=%e5%9b%9b%e3%80%81filefunctiontool-%e6%96%87%e4%bb%b6%e7%b3%bb%e7%bb%9f%e6%93%8d%e4%bd%9c%e5%b7%a5%e5%85%b7)
@@ -117,6 +120,9 @@ https://esdoc.bbossgroups.com/#/bboss-build
 16. 智能体框架改进：[完善kimi模型token使用量信息采集功能](https://gitee.com/bboss/bboss-ai/commit/a7a21bdea3aa7380162d44ac8c3c5b79ed2e4d6d)
 17. 智能体框架改进：[处理文件操作工具存在的内存泄露、路径穿透风险漏洞](https://gitee.com/bboss/bboss-ai/commit/b30b4cd2b39180f2a9cea0afffe5f8f1a459145b)
 18. 智能体框架改进：增加[Grep文件内容检索和统计工具](https://esdoc.bbossgroups.com/#/bboss-ai-greptool)
+19. 智能体框架改进：增加基于LLM上下文窗口大小动态基于压缩摘要机制
+20. 智能体框架改进：增加记忆总账和日流水账机制
+21. 智能体框架改进：支持跨会话记忆检索机制
 
 # [Agent] V6.5.5 功能改进-20260710
 

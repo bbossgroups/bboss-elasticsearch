@@ -1344,7 +1344,7 @@ fileInputConfig.setFileLiveTime(30 * 1000L);//已采集完成文件存活时间�
 
 # 15.记录字段自动分割和映射配置
 
-对于一些规则的的数据记录，可以进行记录字段自动分割和映射配置，参考文档：[2.8.10.5 默认的字段映射配置](https://esdoc.bbossgroups.com/#/db-es-tool?id=_28105-默认的字段映射配置)
+对于一些规则的的数据记录，可以进行记录字段自动分割和映射配置，参考文档：[4.8.10.5 默认的字段映射配置](https://esdoc.bbossgroups.com/#/db-es-tool?id=_48105-%E9%BB%98%E8%AE%A4%E7%9A%84%E5%AD%97%E6%AE%B5%E6%98%A0%E5%B0%84%E9%85%8D%E7%BD%AE)
 
 # 16.文件元数据处理
 

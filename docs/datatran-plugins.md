@@ -12,6 +12,8 @@ bboss-datatran采用标准的输入输出异步管道来处理数据，输入插
 
 采用 [bboss jobflow](https://esdoc.bbossgroups.com/#/jobworkflow) **通用分布式作业调度工作流**（提供通用轻量级、高性能流程编排模型），轻松实现数据交换、流批处理作业的流程编排以及调度执行。
 
+注意：如果通过工作流来调度执行各种数据交换作业，需关闭数据交换作业本身的定时调度机制，譬如[文件采集定时调度](https://esdoc.bbossgroups.com/#/datatran-plugins?id=_142-%E4%B8%80%E6%AC%A1%E6%80%A7%E6%89%AB%E6%8F%8F%E9%87%87%E9%9B%86%E6%96%87%E4%BB%B6%E7%9B%AE%E5%BD%95%E4%B8%8B%E6%89%80%E6%9C%89%E6%96%87%E4%BB%B6)和[作业定时调度](https://esdoc.bbossgroups.com/#/db-es-tool?id=_62-%E4%B8%80%E6%AC%A1%E6%80%A7%E6%89%A7%E8%A1%8C%E5%92%8C%E5%91%A8%E6%9C%9F%E5%AE%9A%E6%97%B6%E6%89%A7%E8%A1%8C)。
+
 ![img](images/workflow/jobworkflow.png)
 
 
@@ -670,6 +672,18 @@ https://gitee.com/bboss/filelog-elasticsearch/blob/main/src/main/java/org/framew
                   。。。。。。。
 ```
 
+设置ftp协议字符集：
+
+```java
+//FTP协议有效（sftp无效），Sets the character encoding to be used by the FTP control connection. Some FTP servers require that commands be issued in a non-ASCII encoding like
+//UTF-8 so that file names with multi-byte character representations (e.g, Big 8) can be specified.
+ftpConfig.setEncoding("UTF-8"); 
+```
+
+Ftp配置参数参考：
+
+https://esdoc.bbossgroups.com/#/filelog-guide?id=_7ftp%E9%87%87%E9%9B%86%E9%85%8D%E7%BD%AE
+
 #### 1.4.1.3 OSS文件采集
 
 如需从OSS采集数据，增加OSSFileInputConfig即可：
@@ -725,7 +739,7 @@ config.addConfig(new FileConfig()
 );
 ```
 
-### 1.4.1.5 忽略正在生成的FTP文件
+#### 1.4.1.5 忽略正在生成的FTP文件
 
 在实际数据采集场景中，远程FTP服务器上的文件可能正在被写入。为避免采集到不完整的数据，bboss提供了灵活的过滤机制。您可以通过配置`FileFilter`，并利用`RemoteResourceInfo`获取文件的最后修改时间，来决定是否采集该文件。例如，您可以设置一个时间阈值（如2分钟），只采集那些在指定时间前就已生成完毕的文件。
 
@@ -765,12 +779,49 @@ fileConfig.setSourcePath(localDir)
 
 此方案通过精确控制采集条件，确保了数据源的完整性和一致性，是处理实时写入FTP文件场景的推荐做法。
 
+#### 1.4.1.6 远程文件并行下载控制
+
+文件下载节点默认使用3个线程并行下载文件，可以通过以下方式自定义下载线程数：
+
+- ftp配置
+
+ftpConfig.setDownloadWorkThreads(5);
+
+- oss配置
+
+ossFileInputConfig.setDownloadWorkThreads(5);
+
+如果设置为0时，将是串行下载模式。
+
+#### 1.4.1.7 多文件并行采集控制
+
+大量文件采集场景下需要用到流控处理机制，通过设置同时并行采集最大文件数量，控制并行采集文件数量，避免资源过渡消耗，保证数据的平稳采集。当并行文件采集数量达到阈值时，启用流控机制，当并行采集文件数量低于最大并行采集文件数量时，继续采集后续文件
+
+```java
+FileInputConfig config = new FileInputConfig(); 
+config.setMaxFilesThreshold(2);//允许同时采集2个文件
+```
+#### 1.4.1.8 文件字符集配置
+
+默认采用UTF-8编码采集和解析文件，如果文件不是UTF-8编码，则需要指定对应文件编码：
+
+```
+FileInputConfig config = new FileInputConfig();
+
+config.setCharsetEncode("GB2312");
+```
+
+
 ### 1.4.2 一次性扫描采集文件目录下所有文件
 
 ```java
 FileInputConfig config = new FileInputConfig();
       config.setCharsetEncode("GB2312");
         config.setDisableScanNewFiles(true);//设置一次性扫描采集
+	 
+		config.setDisableScanNewFilesCheckpoint(false);//记录文件采集状态，避免重复采集文件
+		importBuilder.setStatusDbname("test");//增量状态数据源
+		importBuilder.setLastValueStoreTableName("bihe_tagfile_increament_table");
         config.setMaxFilesThreshold(10);//文件采集流控
       config.addConfig(new FileConfig().setSourcePath("D:\\oncelogs")//指定目录
                               .setFileHeadLineRegular("^\\[[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}:[0-9]{3}\\]")//指定多行记录的开头识别标记，正则表达式
@@ -791,7 +842,9 @@ FileInputConfig config = new FileInputConfig();
 
 关键配置说明：
 
-FileInputConfig.setDisableScanNewFiles(true);//设置一次性扫描采集
+FileInputConfig.setDisableScanNewFiles(true);//设置一次性扫描采集，每次调度一次，执行一次扫描需采集文件，本批次扫描到的所有文件采集完毕后不再扫描新文件，作业自动关闭，依赖外部调度引擎（比如工作流调度）执行下一次调度来完成后续新增文件采集
+
+FileInputConfig.setDisableScanNewFilesCheckpoint(false);//记录文件采集状态，避免重复采集文件,一次性扫描采集时设置有效
 
 FileInputConfig.setMaxFilesThreshold(10);//文件采集流控，控制同时采集文件数量，避免资源消耗过多
 
@@ -801,7 +854,35 @@ FileConfig .setCloseEOF(true) //关闭采集完毕的文件通道，excel文件�
 
 参考文档：[一次性采集控制策略](https://esdoc.bbossgroups.com/#/filelog-guide?id=_10一次性采集控制策略)
 
-### 1.4.3 元数据说明
+### 1.4.3 定时调度采集
+
+提供两种文件定时调度采集机制
+
+- 内部扫描新文件调度配置
+
+```java
+FileInputConfig config = new FileInputConfig();
+config.setScanNewFileInterval(1*60*1000l);//每隔半1分钟扫描ftp目录下是否有最新ftp文件信息，采集完成或已经下载过的文件不会再下载采集Copy to clipboardErrorCopied
+```
+
+- 外部扫描新文件调度配置-以jdk timer为案例（还可以支持[quartz](https://esdoc.bbossgroups.com/#/datasyn-quartz)和[xxl-job](https://esdoc.bbossgroups.com/#/xxljobdatasyn)）
+
+```java
+FileInputConfig config = new FileInputConfig();
+      /**
+       *  设置是否采用外部新文件扫描调度机制：jdk timer,quartz,xxl-job
+       *      true 采用，false 不采用，默认false
+       */
+      config.setUseETLScheduleForScanNewFile(true);
+      //定时任务配置，
+      importBuilder.setFixedRate(false)//参考jdk timer task文档对fixedRate的说明
+//              .setScheduleDate(date) //指定任务开始执行时间：日期
+            .setDeyLay(1000L) // 任务延迟执行deylay毫秒后执行
+            .setPeriod(1*60*1000l); //每隔period毫秒执行，如果不设置，只执行一次
+      //定时任务配置结束
+```
+
+### 1.4.4 元数据说明
 
 ```java
 
@@ -829,7 +910,13 @@ https://esdoc.bbossgroups.com/#/db-es-tool?id=_28104-%e8%8e%b7%e5%8f%96%e8%ae%b0
 
 子目录文件采集、清理本地/远程文件、备份本地文件配置等更多介绍，访问文档：https://esdoc.bbossgroups.com/#/filelog-guide
 
-### 1.4.4 使用案例
+### 1.4.5 文件备份和清理
+
+插件提供了采集完毕文件备份清理策略和有效期后清理策略，备份清理策略优先级高于直接清理策略，使用参考文档
+
+https://esdoc.bbossgroups.com/#/filelog-guide?id=_11%E6%96%87%E4%BB%B6%E5%A4%87%E4%BB%BD%E5%92%8C%E6%B8%85%E7%90%86
+
+### 1.4.6 使用案例
 
 源码工程 https://gitee.com/bboss/filelog-elasticsearch
 
@@ -841,6 +928,10 @@ https://esdoc.bbossgroups.com/#/db-es-tool?id=_28104-%e8%8e%b7%e5%8f%96%e8%ae%b0
 6. [采集sftp日志文件写入Elasticsearch-基于通用调度机制](https://gitee.com/bboss/filelog-elasticsearch/blob/main/src/main/java/org/frameworkset/datatran/imp/SFtpLog2ESETLScheduleDemo.java)
 7. 采集sftp日志文件写入Elasticsearch-基于日志采集插件自带调度机制
    1. [采集日志文件自定义处理案例](https://gitee.com/bboss/filelog-elasticsearch/blob/main/src/main/java/org/frameworkset/datatran/imp/FileLog2CustomDemo.java)
+
+### 1.4.7 参考文档
+
+日志文件采集指南：https://esdoc.bbossgroups.com/#/filelog-guide
 
 ## 1.5 Excel文件采集插件
 
@@ -2068,6 +2159,99 @@ https://gitee.com/bboss/bboss-datatran-demo/blob/main/src/main/java/org/framewor
 		importBuilder.setFetchSize(100);//分页查询记录数，最多500条
 ```
 
+## 1.18 自定义输入插件
+
+通过自定义输入插件，可以根据实际要求自行实现数据生成或者数据查询逻辑，然后将生成的数据经过加工处理后进行输出。
+
+自定义输入插件配置类：[CustomInputConfig](https://gitee.com/bboss/bboss-elastic-tran/blob/master/bboss-datatran-core/src/main/java/org/frameworkset/tran/plugin/custom/input/CustomInputConfig.java)
+
+### 1.18.1  一次性输入自定义数据配置
+
+通过CustomDataGenerator接口生成一次性自定义数据集合，接口参数generatorContext包含了作业的相关上下文环境信息：
+
+generateData方法：用于生成数据集合
+
+getMetaDatas方法：用于为记录生成meta数据信息
+
+isPaging方法：可选，返回数据生成器是否分页生成数据
+
+```java
+CustomInputConfig customInputConfig = new CustomInputConfig();
+customInputConfig.setCustomDataGenerator(new CustomDataGenerator() {
+    @Override
+    public List<Map<String, Object>> generateData(GeneratorContext generatorContext) {
+       List<Map<String, Object>> datas = new ArrayList<>();
+       for(int i = 0;i < 1000;i ++){
+          Map<String, Object> data = new java.util.HashMap<>();
+          data.put("id", i);
+          data.put("name", "name-" + i);
+          datas.add(data);
+       }
+       return datas;
+    }
+    @Override
+    public Map<String, Object> getMetaDatas(Map<String, Object> data){
+       Map<String, Object> meta = new LinkedHashMap<>();
+       meta.put("id", data.get("id"));
+       return meta;
+    }
+});
+importBuilder.setInputConfig(customInputConfig);
+```
+
+GeneratorContext参数说明：包含以下作业信息，可以在生成数据过程中使用
+
+```java
+/** 数据导入上下文，提供数据导入过程中的全局配置和运行时信息 */
+private ImportContext importContext;
+/** 自定义输入配置，定义自定义数据源输入的相关参数 */
+private CustomInputConfig customInputConfig;
+/** 任务上下文，包含当前调度任务的运行状态和元数据信息 */
+private TaskContext taskContext;
+/** 数据转换插件实例，负责数据读取和写入的具体执行 */
+private DataTranPlugin dataTranPlugin;
+/** 参数映射，传递数据生成过程中所需的额外参数,包括增量状态等 */
+private Map params;
+```
+
+### 1.18.2  持续输入外部定义数据配置
+
+插件配置：通过CustomAsynDataGenerator可以生命和注册一个可持续不间断介绍外部数据的的自定义输入插件
+
+```java
+CustomInputConfig customInputConfig = new CustomInputConfig();
+customInputConfig.setCustomAsynDataGenerator(new CustomAsynDataGenerator());
+importBuilder.setInputConfig(customInputConfig);
+```
+
+插件配置好后，可以通过以下方法不断向作业输入数据。
+
+单条推送数据：
+
+```java
+Map<String, Object> data = new java.util.HashMap<>();
+data.put("id", 10000);
+data.put("name", "s-name-10000" );
+//单条推送数据
+customInputConfig.appendData(data);
+```
+
+批量推送数据：
+
+```java
+List<Map<String, Object>> datas = new ArrayList<>();
+for(int i = 0;i < 1000;i ++){
+    Map<String, Object> data = new java.util.HashMap<>();
+    data.put("id", i);
+    data.put("name", "name-" + i);
+    datas.add(data);
+}
+//批量推送数据
+customInputConfig.appendDatas(datas);
+```
+
+完整实例
+
 
 
 # 2.输出插件
@@ -2461,6 +2645,7 @@ ImportBuilder importBuilder = new ImportBuilder();
       FileOutputConfig fileOupputConfig = new FileOutputConfig();
       fileOupputConfig.setMaxFileRecordSize(1000);//每次任务调度执行时，每千条记录生成一个文件
       fileOupputConfig.setFileDir("D:\\workdir");
+      fileOupputConfig.setFileEncoding("UTF-8");//设置文件字符集
       //设置文件名称生成规则
       fileOupputConfig.setFilenameGenerator(new FilenameGenerator() {
          @Override
