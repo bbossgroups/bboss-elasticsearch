@@ -29,7 +29,7 @@
     <dependency>
         <groupId>com.bbossgroups.plugins</groupId>
         <artifactId>bboss-datatran-jdbc</artifactId>
-        <version>7.5.6</version>
+        <version>7.5.7</version>
     </dependency>
 ```
 ### 1.2 从源码构建

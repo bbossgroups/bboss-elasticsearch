@@ -2167,13 +2167,17 @@ https://gitee.com/bboss/bboss-datatran-demo/blob/main/src/main/java/org/framewor
 
 ### 1.18.1  一次性输入自定义数据配置
 
-通过CustomDataGenerator接口生成一次性自定义数据集合，接口参数generatorContext包含了作业的相关上下文环境信息：
+通过CustomDataGenerator/CustomPagingDataGenerator接口生成一次性自定义数据集合，接口参数generatorContext包含了作业的相关上下文环境信息：
 
 generateData方法：用于生成数据集合
 
 getMetaDatas方法：用于为记录生成meta数据信息
 
 isPaging方法：可选，返回数据生成器是否分页生成数据
+
+分页模式下一旦发生错误必须抛出异常，禁止返回 null 或空集合，避免出现死循环；分页模式下，如果是增量查询，执行第一次分页查询和后续的分页查询的lastValue参数必须不变
+
+非分页查询-CustomDataGenerator
 
 ```java
 CustomInputConfig customInputConfig = new CustomInputConfig();
@@ -2199,6 +2203,43 @@ customInputConfig.setCustomDataGenerator(new CustomDataGenerator() {
 importBuilder.setInputConfig(customInputConfig);
 ```
 
+分页查询-CustomPagingDataGenerator
+
+```java
+CustomInputConfig customInputConfig = new CustomInputConfig();
+customInputConfig.setCustomDataGenerator(new CustomPagingDataGenerator() {
+    @Override
+    public List<Map<String, Object>> generateData(GeneratorContext generatorContext) {
+       int currentPage = generatorContext.getPageNo();
+       int pageSize = generatorContext.getPageSize();
+       
+       if (currentPage < 100) {
+          List<Map<String, Object>> datas = new ArrayList<>();
+          for (int i = 0; i < pageSize; i++) {
+             Map<String, Object> data = new HashMap<>();
+             data.put("id", i);
+             data.put("currentPage", currentPage);
+             data.put("name", "name-" + i);
+             datas.add(data);
+          }
+          return datas;
+       }
+       else{
+          //通过返回null，结束分页查询
+          return null;
+       }
+    }
+    @Override
+    public Map<String, Object> getMetaDatas(Map<String, Object> data){
+       Map<String, Object> meta = new LinkedHashMap<>();
+       meta.put("id", data.get("id"));
+       return meta;
+    }
+ 
+});
+importBuilder.setInputConfig(customInputConfig);
+```
+
 GeneratorContext参数说明：包含以下作业信息，可以在生成数据过程中使用
 
 ```java
@@ -2214,6 +2255,16 @@ private DataTranPlugin dataTranPlugin;
 private Map params;
 ```
 
+完整实例
+
+定期输入数据
+
+https://gitee.com/bboss/bboss-datatran-demo/blob/main/src/main/java/org/frameworkset/datatran/imp/custom/Custom2CustomDemo.java
+
+一次性输入数据
+
+https://gitee.com/bboss/bboss-datatran-demo/blob/main/src/main/java/org/frameworkset/datatran/imp/custom/Custom2CustomOnceDemo.java
+
 ### 1.18.2  持续输入外部定义数据配置
 
 插件配置：通过CustomAsynDataGenerator可以生命和注册一个可持续不间断介绍外部数据的的自定义输入插件
@@ -2226,7 +2277,7 @@ importBuilder.setInputConfig(customInputConfig);
 
 插件配置好后，可以通过以下方法不断向作业输入数据。
 
-单条推送数据：
+单条推送数据：customInputConfig.appendData
 
 ```java
 Map<String, Object> data = new java.util.HashMap<>();
@@ -2236,7 +2287,7 @@ data.put("name", "s-name-10000" );
 customInputConfig.appendData(data);
 ```
 
-批量推送数据：
+批量推送数据：customInputConfig.appendDatas
 
 ```java
 List<Map<String, Object>> datas = new ArrayList<>();
@@ -2252,7 +2303,7 @@ customInputConfig.appendDatas(datas);
 
 完整实例
 
-
+https://gitee.com/bboss/bboss-datatran-demo/blob/main/src/main/java/org/frameworkset/datatran/imp/custom/Custom2CustomAsynDemo.java
 
 # 2.输出插件
 

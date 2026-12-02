@@ -77,14 +77,14 @@
 <dependency>
     <groupId>com.bbossgroups</groupId>
     <artifactId>bboss-ai-flow</artifactId>
-    <version>6.5.5</version>
+    <version>6.5.6</version>
 </dependency>
 ```
 
 ### 2.3 Gradle 依赖
 
 ```groovy
-implementation 'com.bbossgroups:bboss-ai-flow:6.5.5'
+implementation 'com.bbossgroups:bboss-ai-flow:6.5.6'
 ```
 
 ### 2.4 基于源码构建

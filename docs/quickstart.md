@@ -56,7 +56,7 @@
     <dependency>
         <groupId>com.bbossgroups.plugins</groupId>
         <artifactId>bboss-datatran-jdbc</artifactId>
-        <version>7.5.6</version>
+        <version>7.5.7</version>
     </dependency>
 ```
 在spring boot项目中，如需使用spring boot starter来初始化bboss，可以根据spring boot版本，选择对应的starter导入即可
@@ -67,7 +67,7 @@ spring boot 1.x,2.x 项目，导入maven坐标:
     <dependency>
         <groupId>com.bbossgroups.plugins</groupId>
         <artifactId>bboss-elasticsearch-spring-boot-starter</artifactId>
-        <version>7.5.6</version>
+        <version>7.5.7</version>
     </dependency>
 ```
 spring boot 3.x,+ 项目，导入maven坐标:
@@ -76,7 +76,7 @@ spring boot 3.x,+ 项目，导入maven坐标:
     <dependency>
         <groupId>com.bbossgroups.plugins</groupId>
         <artifactId>bboss-elasticsearch-spring-boot3-starter</artifactId>
-        <version>7.5.6</version>
+        <version>7.5.7</version>
     </dependency>
 ```
 

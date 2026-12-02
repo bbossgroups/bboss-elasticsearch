@@ -1,6 +1,6 @@
 
 
-# BBOSS版本变更记录-v7.5.6 发布
+# BBOSS版本变更记录-v7.5.7 发布
 
 [bboss](https://esdoc.bbossgroups.com/#/README)基于Apache License开源协议，由开源社区bboss发起和维护，主要由以下五部分构成：
 
@@ -24,7 +24,7 @@
         <dependency>
             <groupId>com.bbossgroups.plugins</groupId>
             <artifactId>bboss-datatran-jdbc</artifactId>
-            <version>7.5.6</version>
+            <version>7.5.7</version>
         </dependency>
 ```
 
@@ -34,7 +34,7 @@
         <dependency>
             <groupId>com.bbossgroups.plugins</groupId>
             <artifactId>bboss-elasticsearch-spring-boot-starter</artifactId>
-            <version>7.5.6</version>
+            <version>7.5.7</version>
         </dependency>
 ```
 如果是spring boot 3.x 项目还需要导入下面的maven坐标：
@@ -43,7 +43,7 @@
         <dependency>
             <groupId>com.bbossgroups.plugins</groupId>
             <artifactId>bboss-elasticsearch-spring-boot3-starter</artifactId>
-            <version>7.5.6</version>
+            <version>7.5.7</version>
         </dependency>
 ```
 
@@ -56,20 +56,20 @@ Maven 依赖
 <dependency>
     <groupId>com.bbossgroups</groupId>
     <artifactId>bboss-ai-flow</artifactId>
-    <version>6.5.5</version>
+    <version>6.5.6</version>
 </dependency>
 ```
 
 Gradle 依赖
 
 ```groovy
-implementation 'com.bbossgroups:bboss-ai-flow:6.5.5'
+implementation 'com.bbossgroups:bboss-ai-flow:6.5.6'
 ```
 3）从源码构建
 
 https://esdoc.bbossgroups.com/#/bboss-build
 
-# [DataTran] v7.5.7 功能改进-20261201(待发布)
+# [DataTran] v7.5.7 功能改进-20261202
 
 1. Elasticsearch客户端：新增spring boot4 starter
 
@@ -100,7 +100,7 @@ https://esdoc.bbossgroups.com/#/bboss-build
 12.  文件输出插件改进：可以指定生成文件的字符集，参考文档：[3.1.1 指定生成文件字符编码](https://esdoc.bbossgroups.com/#/elasticsearch-sftp?id=_311-指定生成文件字符编码)
 13. 插件扩展：增加自定义输入插件，支持[一次性批量自定义输入数据](https://esdoc.bbossgroups.com/#/datatran-plugins?id=_1181--%e4%b8%80%e6%ac%a1%e6%80%a7%e8%be%93%e5%85%a5%e8%87%aa%e5%ae%9a%e4%b9%89%e6%95%b0%e6%8d%ae%e9%85%8d%e7%bd%ae)，持续[异步批量输入数据](https://esdoc.bbossgroups.com/#/datatran-plugins?id=_1182--%e6%8c%81%e7%bb%ad%e8%be%93%e5%85%a5%e5%a4%96%e9%83%a8%e5%ae%9a%e4%b9%89%e6%95%b0%e6%8d%ae%e9%85%8d%e7%bd%ae)
 
-# [Agent] V6.5.6 功能改进-20261201(待发布)
+# [Agent] V6.5.6 功能改进-20261202
 
 1. 智能体框架改进：Skill注册、加载和执行实现，使用样例：[代码评审](https://gitee.com/bboss/bboss-ai/blob/main/bboss-ai/src/test/java/org/frameworkset/spi/ai/skills/ChecklistCodeViewAgentTest.java) [掷骰子](https://gitee.com/bboss/bboss-ai/blob/main/bboss-ai/src/test/java/org/frameworkset/spi/ai/skills/SkillAgentTest.java)
 2. 智能体框架改进：内置文件工具支持[设定多个限定目录](https://esdoc.bbossgroups.com/#/bboss-ai-innertools?id=%e5%9b%9b%e3%80%81filefunctiontool-%e6%96%87%e4%bb%b6%e7%b3%bb%e7%bb%9f%e6%93%8d%e4%bd%9c%e5%b7%a5%e5%85%b7)
@@ -1507,7 +1507,7 @@ xxl-job 2.3.0以下版本采用的maven坐标
         <dependency>
             <groupId>com.bbossgroups.plugins</groupId>
             <artifactId>bboss-datatran-jdbc</artifactId>
-            <version>7.5.6</version>
+            <version>7.5.7</version>
         </dependency>
 ```
 调整为xxl-job 2.3.0及更高版本采用的maven坐标：
@@ -1515,7 +1515,7 @@ xxl-job 2.3.0以下版本采用的maven坐标
         <dependency>
             <groupId>com.bbossgroups.plugins</groupId>
             <artifactId>bboss-datatran-schedule-xxljob</artifactId>
-            <version>7.5.6</version>
+            <version>7.5.7</version>
         </dependency>
 ```
 xxl job 低版本案例工程
@@ -1602,7 +1602,7 @@ fileConfit.setFileFilter(new FileFilter() {//指定ftp文件筛选规则
                         })
 ```
 
-**因此升级到7.5.6时需要对采集作业的FileFilter接口方法accept进行相应调整**
+**因此升级到7.5.7时需要对采集作业的FileFilter接口方法accept进行相应调整**
 
 3. db管理dsl mysql无法创建加载dsl问题处理
 4. log4j2版本升级2.17.1、slfj版本升级1.7.32
@@ -1654,7 +1654,7 @@ https://esdoc.bbossgroups.com/#/bulkProcessor-common
   Java代码
 
   ```java
-  group: 'com.bbossgroups', name: 'bboss-bootstrap-rt', version: "6.3.5",transitive: true 
+  group: 'com.bbossgroups', name: 'bboss-bootstrap-rt', version: "6.3.6",transitive: true 
   ```
 
   **maven坐标**
@@ -1665,7 +1665,7 @@ https://esdoc.bbossgroups.com/#/bulkProcessor-common
   <dependency>  
       <groupId>com.bbossgroups</groupId>  
       <artifactId>bboss-bootstrap-rt</artifactId>  
-      <version>6.3.5</version>  
+      <version>6.3.6</version>  
   </dependency>  
   ```
 4. 运行容器工具改进：停止进程时需等待进程停止完毕再退出
@@ -2148,7 +2148,7 @@ spring boot配置项
 <dependency>
     <groupId>com.bbossgroups.plugins</groupId>
     <artifactId>bboss-datatran-jdbc</artifactId>
-    <version>7.5.6</version>
+    <version>7.5.7</version>
     <!--排除bboss-elasticsearch-rest-booter包-->
     <exclusions>
         <exclusion>
@@ -2467,13 +2467,13 @@ maven坐标：
     <dependency>
       <groupId>com.bbossgroups</groupId>
       <artifactId>bboss-spring-boot-starter</artifactId>
-      <version>6.5.3</version>
+      <version>6.5.6</version>
      
     </dependency>
 ```
 gradle坐标：
 ```xml
-[group: 'com.bbossgroups', name: 'bboss-spring-boot-starter', version: " 6.5.3", transitive: true]
+[group: 'com.bbossgroups', name: 'bboss-spring-boot-starter', version: "6.5.6", transitive: true]
 ```
 使用案例：
 <https://github.com/bbossgroups/bestpractice/tree/master/springboot-starter>
