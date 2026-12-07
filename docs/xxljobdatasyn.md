@@ -319,7 +319,35 @@ xxl.job.task.XXJobImportTask = org.frameworkset.elasticsearch.imp.jobhandler.XXJ
 ## xxl.job.task.otherTask = org.frameworkset.elasticsearch.imp.jobhandler.OtherTask
 ```
 
-## 1.3  任务构建和运行
+## 1.3 作业开发调试
+
+作业代码开发好后，在工程中添加一个main class，然后在idea中运行或者debug作业executor启动类ApplicationTest，启动xxljob的executor执行器，将注册到application.properties文件中的作业注册到xxl-job-admin侧，然后在xxl-job-admin配置作业执行调度策略，然后启动或者执行一次手动运行作业，都可以调试作业。
+
+```java
+package org.frameworkset.elasticsearch.imp;
+
+import org.frameworkset.tran.schedule.xxjob.XXJobApplication;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * @author xuxueli 2018-10-31 19:05:43
+ */
+public class ApplicationTest {
+    private static Logger logger = LoggerFactory.getLogger(ApplicationTest.class);
+
+    public static void main(String[] args) {
+
+        XXJobApplication.main(args);
+
+    }
+
+}
+```
+
+作业启动入口组件：org.frameworkset.tran.schedule.xxjob.XXJobApplication
+
+## 1.4  任务构建和运行
 
 3. 在工程db-elasticsearch-xxjob根目录下运行gradle构建指令
 
@@ -337,7 +365,7 @@ windows: restart.bat
 
 linux: restart.sh
 
-## 1.4  xxjob运行效果
+## 1.5  xxjob运行效果
 
 任务启动后，可以在xxjob的挂你控制台看到刚注册的执行器和作业：
 

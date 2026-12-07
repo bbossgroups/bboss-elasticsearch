@@ -791,7 +791,143 @@ jobFlowBuilder.setJobFlowScheduleConfig(jobFlowScheduleConfig);
 
 可以参考以上两种策略，扩展实现其他外部调度策略。
 
-## 10. 总结
+## 10.动态构建工作流并行和串行任务节点
+
+可以在流程执行过程中动态构建并行和串行任务节点，示例如下：
+
+```java
+JobFlowBuilder jobFlowBuilder = new JobFlowBuilder();
+        jobFlowBuilder.setJobFlowName("测试流程")
+                .setJobFlowId("测试id");
+        JobFlowScheduleConfig jobFlowScheduleConfig = new JobFlowScheduleConfig();
+//        jobFlowScheduleConfig.setScheduleDate(TimeUtil.addDateHours(new Date(),2));//2小时后开始执行
+//        jobFlowScheduleConfig.setScheduleDate(TimeUtil.addDateMinitues(new Date(),1));//1分钟后开始执行
+//        jobFlowScheduleConfig.setScheduleEndDate(TimeUtil.addDates(new Date(),10));//10天后结束
+//        jobFlowScheduleConfig.setScheduleEndDate(TimeUtil.addDateMinitues(new Date(),10));//2分钟后结束
+//        jobFlowScheduleConfig.setPeriod(1000000L);
+        jobFlowScheduleConfig.setExecuteOneTime(true);
+        jobFlowScheduleConfig.setExecuteOneTimeSyn(true);
+        jobFlowBuilder.setJobFlowScheduleConfig(jobFlowScheduleConfig);
+ 
+
+        /**
+         * 1.构建第一个任务节点：单任务节点
+         */
+        JobFlowNodeBuilder jobFlowNodeBuilder = new CallableJobFlowNodeBuilder("1", "DatatranJobFlowNode") {
+            @Override
+            public Object call(JobFlowNodeExecuteContext jobFlowNodeExecuteContext) throws Exception {
+                JobFlowNodeFunctionTest jobFlowNodeFunctionTest = new JobFlowNodeFunctionTest(false);
+                return jobFlowNodeFunctionTest.call(jobFlowNodeExecuteContext);
+            }
+        } ;
+        
+        NodeTrigger nodeTrigger = new NodeTrigger();
+        /**
+         * boolean needTrigger(NodeTriggerContext nodeTriggerContext) throws Exception
+         */
+//        nodeTrigger.setTriggerScript("return 0 < 1;");
+        String script = new StringBuilder()                
+                .append("[import]")
+                .append("//导入脚本中需要引用的java类\r\n")
+                .append(" //import org.frameworkset.tran.jobflow.context.StaticContext; ")
+                .append("[/import]")
+                .append("StaticContext staticContext = nodeTriggerContext.getPreJobFlowStaticContext();")
+                .append("logger.info(\"前序节点执行异常结束，则忽略当前节点执行\");")
+                .append("//前序节点执行异常结束，则忽略当前节点执行\r\n")
+                .append("if(staticContext != null && staticContext.getExecuteException() != null)")
+                .append("    return false;")
+                .append("else{")
+                .append("    return true;")
+                .append("}").toString();
+        nodeTrigger.setTriggerScript(script);
+        
+
+        /**
+         * 1.1 为第一个任务节点添加一个带触发器的作业
+         */
+        jobFlowNodeBuilder.setNodeTrigger(nodeTrigger);
+        /**
+         * 1.2 将第一个节点添加到工作流构建器
+         */
+        jobFlowBuilder.addJobFlowNodeBuilder(jobFlowNodeBuilder);
+
+        /**
+         * 2.构建第二个任务节点：并行任务节点
+         */
+        ParrelJobFlowNodeBuilder parrelJobFlowNodeBuilder = new ParrelJobFlowNodeBuilder("2","ParrelJobFlowNode");
+        
+ 
+        parrelJobFlowNodeBuilder.setTriggerScriptAPI(new TriggerScriptAPI() {
+			@Override
+			public boolean needTrigger(NodeTriggerContext nodeTriggerContext) throws Exception {
+				return true;
+			}
+		});
+        /**
+         * 2.1 为第二个并行任务节点动态添加节点
+         */
+		parrelJobFlowNodeBuilder.setDynamicNodeBuilder(new DynamicNodeBuilder() {
+			@Override
+			public void nodeBuilder(JobFlowNodeExecuteContext jobFlowNodeExecuteContext) {
+				parrelJobFlowNodeBuilder.addJobFlowNodeBuilder(
+						new CommonJobFlowNodeBuilder("ParrelJobFlowNode-DatatranJobFlowNode-2-1","ParrelJobFlowNode-DatatranJobFlowNode-2",new JobFlowNodeFunctionTest(false)).setNodeTrigger(nodeTrigger));
+				/**
+				 * 2.2 为第二个并行任务节点添加第二个不带触发器的作业任务
+				 */
+				parrelJobFlowNodeBuilder.addJobFlowNodeBuilder(new CommonJobFlowNodeBuilder("ParrelJobFlowNode-DatatranJobFlowNode-2-2","ParrelJobFlowNode-DatatranJobFlowNode-2",new JobFlowNodeFunctionTest(false)) );
+				/**
+				 * 2.3 为第二个并行任务节点添加第三个串行复杂流程子任务
+				 */
+				SequenceJobFlowNodeBuilder comJobFlowNodeBuilder = new SequenceJobFlowNodeBuilder("ParrelJobFlowNode-2-3","SequenceJobFlowNode");
+				
+				comJobFlowNodeBuilder.setDynamicNodeBuilder(new DynamicNodeBuilder() {
+					@Override
+					public void nodeBuilder(JobFlowNodeExecuteContext jobFlowNodeExecuteContext) {
+						comJobFlowNodeBuilder.addJobFlowNodeBuilder(new CommonJobFlowNodeBuilder("ParrelJobFlowNode-2-3-1","SequenceJobFlowNode-SequenceJobFlowNode",new JobFlowNodeFunctionTest(false)) );
+						comJobFlowNodeBuilder.addJobFlowNodeBuilder(new CommonJobFlowNodeBuilder("ParrelJobFlowNode-2-3-2","SequenceJobFlowNode-SequenceJobFlowNode",new JobFlowNodeFunctionTest(false)).setNodeTrigger(nodeTrigger) );
+						
+					}
+				});
+			
+				parrelJobFlowNodeBuilder.addJobFlowNodeBuilder(comJobFlowNodeBuilder);
+				
+				ParrelJobFlowNodeBuilder subParrelJobFlowNodeBuilder = new ParrelJobFlowNodeBuilder("ParrelJobFlowNode-2-4","ParrelJobFlowNode");
+				subParrelJobFlowNodeBuilder.setDynamicNodeBuilder(new DynamicNodeBuilder() {
+					@Override
+					public void nodeBuilder(JobFlowNodeExecuteContext jobFlowNodeExecuteContext) {
+						subParrelJobFlowNodeBuilder.addJobFlowNodeBuilder(new CommonJobFlowNodeBuilder("ParrelJobFlowNode-2-4-1","ParrelJobFlowNode-SequenceJobFlowNode",new JobFlowNodeFunctionTest(false)) );
+						subParrelJobFlowNodeBuilder.addJobFlowNodeBuilder(new CommonJobFlowNodeBuilder("ParrelJobFlowNode-2-4-2","ParrelJobFlowNode-SequenceJobFlowNode",new JobFlowNodeFunctionTest(false)) );
+					}
+				});
+				
+				/**
+				 * 2.4 为第二个并行任务节点添加第三个并行行复杂流程子任务
+				 */
+				parrelJobFlowNodeBuilder.addJobFlowNodeBuilder(subParrelJobFlowNodeBuilder);
+			}
+		});
+        
+       
+
+        /**
+         * 2.5 将第二个节点添加到工作流中
+         */
+        jobFlowBuilder.addJobFlowNodeBuilder(parrelJobFlowNodeBuilder);
+
+        /**
+         * 3.构建第三个任务节点：单任务节点
+         */
+        jobFlowNodeBuilder = new CommonJobFlowNodeBuilder("3","DatatranJobFlowNode",new JobFlowNodeFunctionTest(false));
+
+
+     
+        jobFlowBuilder.addJobFlowNodeBuilder(jobFlowNodeBuilder);
+
+        JobFlow jobFlow = jobFlowBuilder.build();
+        jobFlow.start();
+```
+
+## 11. 总结
 
 使用通用工作流框架bboss jobflow，开发者可以快速构建复杂而灵活的数据交换、流批处理以及业务作业流程，适用于：
 

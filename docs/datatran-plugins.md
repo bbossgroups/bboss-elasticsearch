@@ -2670,9 +2670,46 @@ ElasticsearchOutputConfig elasticsearchOutputConfig = new ElasticsearchOutputCon
       importBuilder.setOutputConfig(elasticsearchOutputConfig);
 ```
 
+### 2.2.3 动态设置索引名称
 
+如果需要按月，按日切分索引或者按月切分索引，可以如下设置：
 
-### 2.2.3 插件参考文档
+```java
+importBuilder.setDataRefactor(new DataRefactor() {
+    //按月拆分时根据 applyTime 计算记录归属月份，供输出索引名使用；不拆分时整条文档原样搬运
+    @Override
+    public void refactor(Context context) throws Exception {
+        if (!splitByMonth) {
+            return;
+        }
+        Map busiresult = (Map) context.getValue("busiresult");
+        //取工单申请时间，换算所属月份
+        Long applyTime = (Long) busiresult.get("applyTime");
+        if (applyTime == null) {
+            log.warn("applyTime is null: {}", JsonUtil.object2json(busiresult));
+            context.setDrop(true);
+            return;
+        }
+        SimpleDateFormat sdfYm = new SimpleDateFormat("yyyyMM");
+        String month = sdfYm.format(new Date(applyTime));
+        context.addTempData("temp.datatranMonth", month);//添加一个临时字段，只用于构造记录对应的动态索引表名称
+    }
+});
+```
+
+设置动态索引：
+
+```java
+ElasticsearchOutputConfig elasticsearchOutputConfig = new ElasticsearchOutputConfig();
+elasticsearchOutputConfig
+        .setEsIdField("meta:_id")  //
+        .setTargetElasticsearch("new")
+        .setIndex("demo-{temp.datatranMonth}") // 变量可以是一个临时设置到记录的变量字段，也可以是一个实际的记录字段
+        .setDebugResponse(debugResponse)//设置是否将每次处理的reponse打印到日志文件中，默认false
+        .setDiscardBulkResponse(false);//设置是否需要批量处理的响应报文，不需要设置为false，true为需要，默认false
+```
+
+### 2.2.4 插件参考文档
 
 [设置ES数据导入控制参数](https://esdoc.bbossgroups.com/#/db-es-tool?id=_4816-%e8%ae%be%e7%bd%aees%e6%95%b0%e6%8d%ae%e5%af%bc%e5%85%a5%e6%8e%a7%e5%88%b6%e5%8f%82%e6%95%b0)
 

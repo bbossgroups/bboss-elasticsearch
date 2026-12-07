@@ -69,19 +69,21 @@ implementation 'com.bbossgroups:bboss-ai-flow:6.5.6'
 
 https://esdoc.bbossgroups.com/#/bboss-build
 
+# [DataTran] v7.5.8 功能改进-20261203（待发布）
+
+1. 工作流改进：动态工作流循环执行时，清理之前动态构建的老节点信息
+
 # [DataTran] v7.5.7 功能改进-20261202
 
 1. Elasticsearch客户端：新增spring boot4 starter
 
-2. 数据交换改进：工作流增加动态规划和生成并行子任务功能
+2. 数据交换改进：[工作流增加动态规划和生成并行/串行子任务功能](https://esdoc.bbossgroups.com/#/jobworkflow?id=_10%E5%8A%A8%E6%80%81%E6%9E%84%E5%BB%BA%E5%B7%A5%E4%BD%9C%E6%B5%81%E5%B9%B6%E8%A1%8C%E5%92%8C%E4%B8%B2%E8%A1%8C%E4%BB%BB%E5%8A%A1%E8%8A%82%E7%82%B9)
 
-3. 数据交换改进：工作流增加动态规划和生产串行子任务功能
-
-4. 数据交换改进：增加多字段记录切割功能，
+4. 数据交换改进：增加[多字段记录切割](https://esdoc.bbossgroups.com/#/db-es-tool?id=_48222-%e5%a4%9a%e5%ad%97%e6%ae%b5%e8%ae%b0%e5%bd%95%e5%88%87%e5%89%b2)功能，
 
 5. 数据交换改进：修复数据交换作业，外部调度不能正常工作问题（引入节假日机制导致的问题）
 
-6. Elasticsearch输出插件改进：动态生成索引名称和类型时，可以从临时变量值获取索引名称和类型变量值
+6. Elasticsearch输出插件改进：动态生成索引名称和类型时，可以[从临时变量值获取索引名称和类型变量值](https://esdoc.bbossgroups.com/#/datatran-plugins?id=_223-%e5%8a%a8%e6%80%81%e8%ae%be%e7%bd%ae%e7%b4%a2%e5%bc%95%e5%90%8d%e7%a7%b0)
 
 7. Elasticsearch输入插件改进：增量[同步增加函数方式获取增量字段值](https://esdoc.bbossgroups.com/#/db-es-tool?id=_48512-%E9%80%9A%E8%BF%87%E5%87%BD%E6%95%B0%E8%8E%B7%E5%8F%96%E5%A2%9E%E9%87%8F%E5%AD%97%E6%AE%B5%E5%80%BC)功能，用于处理在复杂结构中获取增量字段值，同时务必设置增量字段名称
 
@@ -108,7 +110,7 @@ https://esdoc.bbossgroups.com/#/bboss-build
 4. 智能体框架改进：新增[人工介入 Hitl（Human-in-the-Loop）功能](https://esdoc.bbossgroups.com/#/bboss-ai-hitl)，实现人工审核、人工信息补充功能
 5. 智能体框架改进：完善[智能体Trace可观测性](https://esdoc.bbossgroups.com/#/AgentTraceHolder-usage)功能
 6. 智能体框架改进：并行子智能体增加动态[构建并行分支智能体节点功能](https://esdoc.bbossgroups.com/#/bboss-ai?id=_1434-%e5%8a%a8%e6%80%81%e6%9e%84%e5%bb%ba%e5%b9%b6%e8%a1%8c%e5%ad%90%e6%99%ba%e8%83%bd%e4%bd%93)
-7. 智能体框架改进：串行子智能体流程可以动态构建串行分支子智能体流程节点
+7. 智能体框架改进：串行子智能体流程可以[动态构建串行分支子智能体流程节点](https://esdoc.bbossgroups.com/#/bboss-ai?id=_14342-%E5%8A%A8%E6%80%81%E6%9E%84%E5%BB%BA%E4%B8%B2%E8%A1%8C%E5%AD%90%E6%99%BA%E8%83%BD%E4%BD%93)
 8. 智能体框架改进：工作流改进，并行工作流增加并行分支分组id和父分支分组id，用以支撑智能体工作流并行子智能体向客户端并行输出子智能体消息
 9. 智能体框架改进：[完善人工介入任务，增加人工任务参数传递以及用户提交信息处理回调机制](https://gitee.com/bboss/bboss-elastic-tran/commit/8566008ff85bc5f06334674e2d9e265ee00601ee)
 10. 智能体框架改进：会话删除，增加人工任务删除功能，修改Clickhouse会话表字段定义，String类型字段允许空值字段
